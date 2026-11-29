@@ -1599,7 +1599,7 @@ a.fun-cover {
   white-space: nowrap;
 }
 
-/* The suffix is a curtain over " in Pictures": its width is set from the
+/* The suffix is a curtain over the second half of the line: its width is set from the
    ball's position, so the words are uncovered left to right as the ball is
    dragged, and the label re-centres as it widens. The open edge is feathered
    while it moves; fully open, nothing is faded. */
@@ -1618,6 +1618,24 @@ a.fun-cover {
 
 .sp-slider-suffix.is-dragging {
   transition: none;
+}
+
+/* Side by side, the row is invisible to layout. Stacked, it is a centred
+   line the width of the full call, and the call opens inside it from the
+   left, so the finished line is centred under the opening. */
+.sp-slider-callrow {
+  display: contents;
+}
+
+.sp-slider-label.is-stacked {
+  flex-direction: column;
+  align-items: center;
+  line-height: 1.45;
+}
+
+.sp-slider-label.is-stacked .sp-slider-callrow {
+  display: block;
+  text-align: left;
 }
 
 .sp-slider-suffix > span {

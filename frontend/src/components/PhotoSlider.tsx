@@ -9,7 +9,18 @@ type Props = {
   onPrime?: () => void;
 };
 
-const SUFFIX = " in Pictures";
+/**
+ * Each sport's slider reads as a line of commentary: the opening is always
+ * there, and the ball draws out the call. Any sport without one falls back
+ * to the plain label.
+ */
+const CALLS: Record<string, [string, string]> = {
+  nba: ["Oh,", " blocked by James!"],
+  cricket: ["Kohli goes down the ground...", " out of the ground!"],
+  football: ["Ankara Messi...", " Gol, Gol, Gol, Gol!"],
+  tennis: ["Federer challenges...", " it's in!"],
+};
+const FALLBACK: [string, string] = ["The Story", " in Pictures"];
 
 /**
  * A two-state slider for a sport write-up: the story on its own, or with
@@ -21,6 +32,7 @@ const SUFFIX = " in Pictures";
  * at whichever end is nearer on release.
  */
 const PhotoSlider = ({ ball, open, onChange, onPrime }: Props) => {
+  const [lead, call] = CALLS[ball] ?? FALLBACK;
   const [pos, setPos] = useState(open ? 1 : 0);
   const [dragging, setDragging] = useState(false);
   const [track, setTrack] = useState(0);
@@ -41,7 +53,28 @@ const PhotoSlider = ({ ball, open, onChange, onPrime }: Props) => {
     const ro = new ResizeObserver(measure);
     ro.observe(el);
     return () => ro.disconnect();
-  }, []);
+  }, [call]);
+
+  // On a narrow screen a long call will not fit beside its opening, so the
+  // call drops to a line of its own, still drawn out left to right.
+  const labelRef = useRef<HTMLParagraphElement>(null);
+  const leadRef = useRef<HTMLSpanElement>(null);
+  const [stacked, setStacked] = useState(false);
+  useEffect(() => {
+    const label = labelRef.current;
+    const leadEl = leadRef.current;
+    if (!label || !leadEl) return;
+    const check = () =>
+      setStacked(
+        leadEl.scrollWidth + (suffixRef.current?.scrollWidth ?? 0) >
+          label.clientWidth
+      );
+    check();
+    const ro = new ResizeObserver(check);
+    ro.observe(label);
+    ro.observe(leadEl);
+    return () => ro.disconnect();
+  }, [call]);
 
   useEffect(() => {
     if (!dragging) setPos(open ? 1 : 0);
@@ -75,11 +108,19 @@ const PhotoSlider = ({ ball, open, onChange, onPrime }: Props) => {
 
   return (
     <div className="sp-slider">
-      <p className="sp-slider-label" aria-hidden="true">
-        The Story
-        {/* A curtain tied to the ball: the suffix opens to the same fraction
+      <p
+        ref={labelRef}
+        className={`sp-slider-label${stacked ? " is-stacked" : ""}`}
+        aria-hidden="true"
+      >
+        <span ref={leadRef}>{lead}</span>
+        {/* A curtain tied to the ball: the call opens to the same fraction
             of its width as the ball has travelled along the rule, so dragging
-            draws " in Pictures" out behind it. */}
+            draws it out behind the ball. */}
+        <span
+          className="sp-slider-callrow"
+          style={stacked && suffixWidth ? { width: `${suffixWidth}px` } : undefined}
+        >
         <span
           className={`sp-slider-suffix${dragging ? " is-dragging" : ""}`}
           style={
@@ -89,7 +130,8 @@ const PhotoSlider = ({ ball, open, onChange, onPrime }: Props) => {
             } as CSSProperties
           }
         >
-          <span ref={suffixRef}>{SUFFIX}</span>
+          <span ref={suffixRef}>{call}</span>
+        </span>
         </span>
       </p>
 
