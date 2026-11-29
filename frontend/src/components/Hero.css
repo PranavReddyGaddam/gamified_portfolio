@@ -1793,6 +1793,26 @@ a.fun-cover {
   clip-path: polygon(50% 0, 100% 38%, 81% 100%, 19% 100%, 0 38%);
 }
 
+/* The curtain over the story: a soft-edged mask that sweeps down each
+   paragraph as --reveal runs from 0 to 1 (set from the panel's scroll).
+   The feather is the band between the solid and clear stops, so the edge
+   reads as a curtain drawing back rather than a hard wipe. */
+.is-curtained {
+  --feather: 2.5em;
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    #000 calc(var(--reveal, 1) * (100% + var(--feather)) - var(--feather)),
+    transparent calc(var(--reveal, 1) * (100% + var(--feather)))
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    #000 calc(var(--reveal, 1) * (100% + var(--feather)) - var(--feather)),
+    transparent calc(var(--reveal, 1) * (100% + var(--feather)))
+  );
+  transform: translateY(calc((1 - var(--reveal, 1)) * 12px));
+  will-change: mask-image, transform;
+}
+
 /* A folded photograph: no height, no opacity. Opening it grows the row to
    the figure's own height, so the text below is pushed rather than jumped. */
 .sp-reveal {

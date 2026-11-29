@@ -1,7 +1,8 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { sports, type Sport } from "../data/sports";
 import DetailModal from "./DetailModal";
 import PhotoSlider from "./PhotoSlider";
+import { useCurtainReveal } from "./useCurtainReveal";
 
 /**
  * Sports followed — four cards, each opening a detail modal.
@@ -36,6 +37,10 @@ const SportRow = ({ openId, onOpened }: {
     onOpened?.();
   }, [openId, onOpened]);
   const [closing, setClosing] = useState(false);
+
+  // The story below the slider is uncovered as it scrolls into view.
+  const storyRef = useRef<HTMLDivElement>(null);
+  useCurtainReveal(storyRef, open);
 
   // Keep the modal mounted while it animates out — 320ms, matching the exit
   // animation the project modal uses.
@@ -128,9 +133,10 @@ const SportRow = ({ openId, onOpened }: {
             />
           ) : null}
 
+          <div ref={storyRef}>
           {open.body?.map((block, i) =>
             block.kind === "text" ? (
-              <p key={i} className="pm-para">
+              <p key={i} className="pm-para" data-curtain>
                 {block.text}
               </p>
             ) : (
@@ -184,6 +190,7 @@ const SportRow = ({ openId, onOpened }: {
               </div>
             )
           )}
+          </div>
         </DetailModal>
       ) : null}
     </div>
