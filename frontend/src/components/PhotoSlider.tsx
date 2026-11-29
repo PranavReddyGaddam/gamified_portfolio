@@ -29,6 +29,20 @@ const PhotoSlider = ({ ball, open, onChange, onPrime }: Props) => {
   // Where a press started, to tell a tap on the ball from a drag.
   const pressStart = useRef<number | null>(null);
 
+  // The suffix's natural width, which the curtain opens up to. Re-measured
+  // when it changes size, e.g. once the web font has loaded.
+  const suffixRef = useRef<HTMLSpanElement>(null);
+  const [suffixWidth, setSuffixWidth] = useState(0);
+  useEffect(() => {
+    const el = suffixRef.current;
+    if (!el) return;
+    const measure = () => setSuffixWidth(el.scrollWidth);
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
   useEffect(() => {
     if (!dragging) setPos(open ? 1 : 0);
   }, [open, dragging]);
@@ -63,14 +77,19 @@ const PhotoSlider = ({ ball, open, onChange, onPrime }: Props) => {
     <div className="sp-slider">
       <p className="sp-slider-label" aria-hidden="true">
         The Story
-        <span className={`sp-slider-suffix${open ? " is-open" : ""}`}>
-          <span>
-            {[...SUFFIX].map((ch, i) => (
-              <span key={i} style={{ "--i": i } as CSSProperties}>
-                {ch === " " ? " " : ch}
-              </span>
-            ))}
-          </span>
+        {/* A curtain tied to the ball: the suffix opens to the same fraction
+            of its width as the ball has travelled along the rule, so dragging
+            draws " in Pictures" out behind it. */}
+        <span
+          className={`sp-slider-suffix${dragging ? " is-dragging" : ""}`}
+          style={
+            {
+              width: suffixWidth ? `${pos * suffixWidth}px` : undefined,
+              "--pos": pos,
+            } as CSSProperties
+          }
+        >
+          <span ref={suffixRef}>{SUFFIX}</span>
         </span>
       </p>
 

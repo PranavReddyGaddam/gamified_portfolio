@@ -1599,42 +1599,30 @@ a.fun-cover {
   white-space: nowrap;
 }
 
-/* The suffix opens from zero width, so the label re-centres as it grows,
-   and its letters drop in one after another. */
+/* The suffix is a curtain over " in Pictures": its width is set from the
+   ball's position, so the words are uncovered left to right as the ball is
+   dragged, and the label re-centres as it widens. The open edge is feathered
+   while it moves; fully open, nothing is faded. */
 .sp-slider-suffix {
-  display: inline-grid;
-  grid-template-columns: 0fr;
-  transition: grid-template-columns 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  display: inline-block;
+  width: 0;
+  overflow: hidden;
+  vertical-align: bottom;
+  color: #3a4a16;
+  --edge: calc((1 - var(--pos, 0)) * 1.4em);
+  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - var(--edge)), transparent);
+  mask-image: linear-gradient(to right, #000 calc(100% - var(--edge)), transparent);
+  /* Matches the ball's roll home on release; follows exactly while dragging. */
+  transition: width 0.5s cubic-bezier(0.34, 1.3, 0.64, 1);
+}
+
+.sp-slider-suffix.is-dragging {
+  transition: none;
 }
 
 .sp-slider-suffix > span {
-  overflow: hidden;
-  min-width: 0;
-}
-
-.sp-slider-suffix > span > span {
   display: inline-block;
-  color: #3a4a16;
-  opacity: 0;
-  transform: translateY(5px) rotate(-8deg);
-  transform-origin: 50% 85%;
-  transition:
-    opacity 0.2s ease,
-    transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
-}
-
-.sp-slider-suffix > span > span:nth-child(even) {
-  transform: translateY(5px) rotate(8deg);
-}
-
-.sp-slider-suffix.is-open {
-  grid-template-columns: 1fr;
-}
-
-.sp-slider-suffix.is-open > span > span {
-  opacity: 1;
-  transform: none;
-  transition-delay: calc(var(--i) * 22ms + 60ms);
+  white-space: pre;
 }
 
 .sp-slider-rule {
@@ -1833,7 +1821,6 @@ a.fun-cover {
 
 @media (prefers-reduced-motion: reduce) {
   .sp-slider-suffix,
-  .sp-slider-suffix > span > span,
   .sp-slider-pos,
   .sp-ball,
   .sp-reveal,
