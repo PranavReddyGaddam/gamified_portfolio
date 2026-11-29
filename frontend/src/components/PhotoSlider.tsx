@@ -15,8 +15,8 @@ type Props = {
  * to the plain label.
  */
 const CALLS: Record<string, [string, string]> = {
-  nba: ["Oh,", " blocked by James!"],
-  cricket: ["Kohli goes down the ground...", " out of the ground!"],
+  nba: ["Oh, blocked by James...", " LeBron James with the rejection!"],
+  cricket: ["Kohli goes down the ground...", " Kohli goes out of the ground!"],
   football: ["Ankara Messi...", " Gol, Gol, Gol, Gol!"],
   tennis: ["Federer challenges...", " it's in!"],
 };
