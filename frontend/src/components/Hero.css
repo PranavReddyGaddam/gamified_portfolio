@@ -1304,7 +1304,6 @@
 }
 
 /* Only tiles that open something take a pointer. */
-button.fun-cover,
 a.fun-cover {
   cursor: pointer;
 }
@@ -1336,16 +1335,6 @@ a.fun-cover {
    off every one. */
 .fun-row--screen {
   --fun-ratio: 2 / 3;
-}
-
-/* Places are landscape photos, and there are more of them per year than the
-   other rows show, so they run smaller and wrap onto a second line. */
-.fun-row--place {
-  --fun-ratio: 4 / 3;
-}
-
-.fun-row--place .fun-covers {
-  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
 }
 
 /* Stand-in while there is no artwork. */
@@ -3670,4 +3659,565 @@ html.is-scroll-locked #smooth-wrapper {
 @media (prefers-reduced-motion: reduce) {
   .sound-banner { transition: none; }
   .sound-banner-icon { animation: none; }
+}
+
+/* --- Places map -------------------------------------------------------- */
+
+.um {
+  position: relative;
+  margin-top: 1.6rem;
+  height: clamp(420px, 62vh, 600px);
+  overflow: hidden;
+  border-radius: 14px;
+  background: #f4f3ee;
+  color: #3a4a16;
+  /* A finger scrolls the page past the map until it is zoomed in. */
+  touch-action: pan-y;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.um.is-zoomed {
+  touch-action: none;
+  cursor: grab;
+}
+
+.um.is-zoomed:active {
+  cursor: grabbing;
+}
+
+.um-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.um-state {
+  fill: url(#um-dots);
+  stroke: #dcd9cd;
+  stroke-width: 1;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+  /* The gaps between dots take the pointer too. */
+  pointer-events: all;
+  cursor: pointer;
+  outline: none;
+}
+
+.um-state:hover {
+  stroke: #a9ad94;
+}
+
+.um-state.is-been {
+  fill: url(#um-wash);
+  stroke: #ffffff;
+  stroke-width: 1.25;
+  fill-opacity: 0;
+  transition: fill-opacity 0.9s ease calc(var(--i) * 0.12s);
+}
+
+.um.is-in .um-state.is-been {
+  fill-opacity: 0.88;
+}
+
+.um.is-in .um-state.is-been:hover,
+.um.is-in .um-state.is-on.is-been {
+  fill-opacity: 1;
+  transition-delay: 0s;
+  transition-duration: 0.2s;
+}
+
+.um-state.is-on {
+  stroke: #3a4a16;
+}
+
+.um-leg {
+  fill: none;
+  stroke: #3a4a16;
+  stroke-width: 1.25;
+  stroke-linecap: round;
+  stroke-dasharray: 1 5;
+  opacity: 0.5;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+
+/* Flights are dotted, drives a solid road. */
+.um-leg--car {
+  stroke-dasharray: none;
+}
+
+.um.is-touring .um-leg {
+  opacity: 0.9;
+}
+
+.um-leg.is-off {
+  opacity: 0;
+}
+
+.um-traveller {
+  opacity: 0;
+  transition: opacity 0.25s ease;
+  pointer-events: none;
+}
+
+/* A white edge keeps the icon clear of the land and its own trail. */
+.um-traveller svg {
+  display: none;
+  overflow: visible;
+  stroke: #ffffff;
+  stroke-width: 22;
+  stroke-linejoin: round;
+  paint-order: stroke;
+}
+
+.um-traveller[data-by="plane"] .um-plane,
+.um-traveller[data-by="car"] .um-car {
+  display: block;
+}
+
+/* The hit area, centred on the place and moved there each frame. The dot sits
+   in its middle and the label hangs off that. */
+.um-pin {
+  position: absolute;
+  top: -13px;
+  left: -13px;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  outline: none;
+}
+
+/* Hidden for this year, so out of the way of its neighbours too. */
+.um-pin.is-off {
+  pointer-events: none;
+}
+
+.um-dot {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  width: 10px;
+  height: 10px;
+  border: 2px solid #ffffff;
+  border-radius: 50%;
+  background: #3a4a16;
+  box-shadow: 0 1px 4px rgba(28, 34, 12, 0.35);
+  transform: scale(0);
+  transition:
+    transform 0.45s cubic-bezier(0.34, 1.6, 0.64, 1),
+    background-color 0.2s ease;
+}
+
+.um.is-in .um-dot {
+  transform: none;
+  transition-delay: calc(0.5s + var(--i) * 0.07s), 0s;
+}
+
+.um.is-in .um-pin:hover .um-dot,
+.um.is-in .um-pin:focus-visible .um-dot {
+  transform: scale(1.35);
+  transition-delay: 0s;
+}
+
+.um.is-in .um-pin.is-on .um-dot {
+  background: #e8703a;
+  transform: scale(1.5);
+  transition-delay: 0s;
+}
+
+.um-pin:focus-visible .um-dot {
+  outline: 2px solid #3b82f6;
+  outline-offset: 1px;
+}
+
+.um.is-in .um-pin.is-off .um-dot {
+  transform: scale(0);
+  transition-delay: 0s;
+}
+
+/* Home breathes. */
+.um-pin.is-home:not(.is-off)::after {
+  content: "";
+  position: absolute;
+  inset: 8px;
+  border-radius: 50%;
+  background: #e8703a;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.um.is-in .um-pin.is-home:not(.is-off)::after {
+  animation: um-home 2.8s ease-out 2s infinite;
+}
+
+@keyframes um-home {
+  0% { transform: scale(0.8); opacity: 0.5; }
+  70%, 100% { transform: scale(3.4); opacity: 0; }
+}
+
+.um-label {
+  position: absolute;
+  top: 4px;
+  left: 23px;
+  padding: 0 1px;
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 18px;
+  white-space: nowrap;
+  text-shadow:
+    0 0 3px #ffffff,
+    0 0 3px #ffffff,
+    0 0 6px #ffffff;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+
+.um-pin.is-star .um-label {
+  font-weight: 600;
+}
+
+.um-pin[data-side="left"] .um-label {
+  left: auto;
+  right: 23px;
+}
+
+.um-pin[data-side="top"] .um-label {
+  top: -14px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.um-pin[data-side="bottom"] .um-label {
+  top: 22px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.um.is-in .um-pin:not([data-side="none"]) .um-label {
+  opacity: 1;
+}
+
+/* A label with no room still answers when its pin is pointed at. */
+.um-pin:not(.is-off):hover,
+.um-pin:not(.is-off):focus-visible {
+  z-index: 3;
+}
+
+.um-pin[data-side="none"]:not(.is-off):hover .um-label,
+.um-pin[data-side="none"]:not(.is-off):focus-visible .um-label {
+  opacity: 1;
+  padding: 0 7px;
+  border-radius: 6px;
+  background: #ffffff;
+}
+
+.um-tip {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 4;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+
+.um-tip.is-shown {
+  opacity: 1;
+}
+
+.um-tip > span {
+  position: absolute;
+  bottom: 14px;
+  left: 0;
+  transform: translateX(-50%);
+  padding: 4px 9px;
+  border-radius: 7px;
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+  color: #f4f7ea;
+  background: #3a4a16;
+}
+
+.um-tip em {
+  font-style: normal;
+  font-weight: 400;
+  opacity: 0.75;
+}
+
+.um-tally {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  margin: 0;
+  padding: 0 12px;
+  border-radius: 999px;
+  font-size: 13px;
+  line-height: 32px;
+  background: rgb(244 243 238 / 0.85);
+  pointer-events: none;
+}
+
+.um-tour,
+.um-zoom button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  font: inherit;
+  color: #3a4a16;
+  background: #ffffff;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.um-tour {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  gap: 7px;
+  height: 32px;
+  padding: 0 14px 0 11px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 500;
+  box-shadow: 0 1px 4px rgba(28, 34, 12, 0.12);
+}
+
+.um-zoom {
+  position: absolute;
+  right: 16px;
+  bottom: 16px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 10px;
+  box-shadow: 0 1px 4px rgba(28, 34, 12, 0.12);
+}
+
+.um-zoom button {
+  width: 34px;
+  height: 34px;
+}
+
+.um-zoom button + button {
+  border-top: 1px solid #ededea;
+}
+
+.um-zoom button:disabled {
+  color: #c8c8c2;
+  cursor: default;
+}
+
+.um-tour:hover,
+.um-zoom button:not(:disabled):hover,
+.um-card-nav button:hover {
+  background: #eef2df;
+}
+
+.um-tour:focus-visible,
+.um-zoom button:focus-visible,
+.um-card button:focus-visible {
+  outline: 2px solid #3b82f6;
+  outline-offset: -2px;
+}
+
+/* The place in view, as a stamp cut from its state. */
+.um-card {
+  position: absolute;
+  left: 16px;
+  bottom: 16px;
+  z-index: 5;
+  display: flex;
+  gap: 16px;
+  width: 292px;
+  padding: 14px;
+  border-radius: 12px;
+  background: #ffffff;
+  box-shadow: 0 6px 24px rgba(28, 34, 12, 0.14);
+  cursor: default;
+  animation: um-card 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes um-card {
+  from { opacity: 0; transform: translateY(14px); }
+}
+
+.um-stamp {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 88px;
+  height: 104px;
+  padding: 14px;
+  background: #f0efe9;
+  /* Perforations: a grid of holes centred on the edges, with everything but
+     the rim filled back in. */
+  -webkit-mask:
+    linear-gradient(#000 0 0) center / calc(100% - 8px) calc(100% - 8px) no-repeat,
+    radial-gradient(circle 2.6px at 4px 4px, transparent 97%, #000) -4px -4px / 8px 8px;
+  mask:
+    linear-gradient(#000 0 0) center / calc(100% - 8px) calc(100% - 8px) no-repeat,
+    radial-gradient(circle 2.6px at 4px 4px, transparent 97%, #000) -4px -4px / 8px 8px;
+}
+
+.um-stamp svg {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  overflow: visible;
+}
+
+.um-stamp path {
+  fill: url(#um-wash);
+  stroke: #3a4a16;
+  stroke-width: 1;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.um-postmark {
+  position: absolute;
+  right: 5px;
+  bottom: 7px;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+  font-size: 9.5px;
+  font-weight: 600;
+  line-height: 1.15;
+  text-align: center;
+  color: #b8481a;
+  transform: rotate(-14deg);
+}
+
+.um-card-text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  flex: 1;
+  min-width: 0;
+}
+
+.um-card h4 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 500;
+  line-height: 1.25;
+  color: #262626;
+}
+
+.um-card p {
+  margin: 1px 0 0;
+  font-size: 13px;
+  line-height: 1.4;
+  color: #737373;
+}
+
+.um-card .um-card-when {
+  color: #3a4a16;
+}
+
+.um-card-open {
+  margin-top: 4px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  color: #3a4a16;
+  cursor: pointer;
+}
+
+.um-card-nav {
+  display: flex;
+  gap: 2px;
+  width: 100%;
+  margin-top: auto;
+  padding-top: 6px;
+}
+
+.um-card-nav button {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  margin-left: -4px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: #3a4a16;
+  cursor: pointer;
+}
+
+.um-card-nav button + button {
+  margin-left: 0;
+}
+
+.um-card-nav button:last-child {
+  margin-left: auto;
+}
+
+@media (max-width: 640px) {
+  .um {
+    height: 440px;
+  }
+
+  .um-tally {
+    top: 12px;
+    left: 6px;
+    padding: 0 8px;
+    font-size: 12.5px;
+  }
+
+  .um-tour {
+    top: 12px;
+    right: 12px;
+  }
+
+  .um-zoom {
+    top: 54px;
+    right: 12px;
+    bottom: auto;
+  }
+
+  .um-card {
+    left: 12px;
+    right: 12px;
+    bottom: 12px;
+    width: auto;
+  }
+
+  .um-label {
+    font-size: 11.5px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .um-state.is-been,
+  .um-dot,
+  .um-label {
+    transition: none;
+  }
+
+  .um-card,
+  .um.is-in .um-pin.is-home:not(.is-off)::after {
+    animation: none;
+  }
 }

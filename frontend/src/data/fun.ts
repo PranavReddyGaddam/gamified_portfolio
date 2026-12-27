@@ -64,11 +64,76 @@ const ph = (id: string, n: number, title: string, by: string): FunItem[] =>
   }));
 
 /**
+ * Longitude and latitude for every place in the Places row, by its title.
+ * A new trip needs an entry here to appear on the map.
+ */
+export const placeCoords: Record<string, [number, number]> = {
+  "San Francisco": [-122.42, 37.77],
+  "San Jose": [-121.89, 37.34],
+  "Los Angeles": [-118.24, 34.05],
+  "San Diego": [-117.16, 32.72],
+  "Lake Tahoe": [-120.04, 39.05],
+  Yosemite: [-119.54, 37.87],
+  Seattle: [-122.33, 47.61],
+  Dallas: [-96.8, 32.78],
+  Austin: [-97.74, 30.27],
+  "San Antonio": [-98.49, 29.42],
+  "New York": [-73.98, 40.75],
+  // The state rather than a city, so its pin sits in the middle.
+  "New Jersey": [-74.45, 40.2],
+  Philadelphia: [-75.17, 39.95],
+  Washington: [-77.04, 38.9],
+};
+
+/** One trip: out from home, through its stops in order, and back again. */
+export type Trip = {
+  year: string;
+  /** Matches the month tag in the Places row. */
+  month?: string;
+  stops: string[];
+  /** Where it ended, when that was not home. */
+  back?: string;
+  /**
+   * How far each leg bows off the straight line, the way back included:
+   * positive towards the top of the map, negative away from it. Only for a
+   * route with a shape worth showing.
+   */
+  bends?: number[];
+};
+
+/** Where every trip sets out from, and the first move there. */
+export const home = "San Jose";
+export const arrival: Trip = { year: "2024", stops: ["San Francisco", home] };
+
+/** The trips in the order they happened; the map retraces them. */
+export const trips: Trip[] = [
+  // Out east the base is New Jersey, and the flights are from New York.
+  { year: "2024", month: "Dec", stops: ["New York", "New Jersey", "New York"] },
+  { year: "2025", month: "Jan", stops: ["Dallas"] },
+  { year: "2025", month: "Jul", stops: ["Seattle"] },
+  { year: "2025", month: "Nov", stops: ["Yosemite"] },
+  { year: "2026", month: "May", stops: ["Lake Tahoe"] },
+  // Down the coast on CA-1, back up inland.
+  { year: "2026", month: "May", stops: ["Los Angeles", "San Diego"], bends: [-0.17, 0, 0.07] },
+  {
+    year: "2026",
+    month: "May",
+    stops: ["New York", "New Jersey", "Washington", "Philadelphia", "New Jersey", "New York"],
+  },
+  {
+    year: "2026",
+    month: "Jun",
+    stops: ["Dallas", "Austin", "San Antonio", "Austin", "Dallas"],
+    back: "San Francisco",
+  },
+];
+
+/**
  * Things heard, watched and visited, grouped by year.
  *
  * The music rows are real — pulled from the Apple Music Replay playlists,
- * deduplicated by album so a row never repeats the same cover. Films and
- * places are still PLACEHOLDERS: replace title/by/image and drop the
+ * deduplicated by album so a row never repeats the same cover. Films are
+ * still PLACEHOLDERS: replace title/by/image and drop the
  * `placeholder` flag as real entries arrive.
  */
 export const funRows: FunRow[] = [

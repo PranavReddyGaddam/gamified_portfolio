@@ -1,6 +1,6 @@
 import { Fragment, useMemo, useState } from "react";
 import { funRows, type FunItem, type FunRow, type FunYear } from "../data/fun";
-import DetailModal from "./DetailModal";
+import PlacesMap from "./PlacesMap";
 import Reveal from "./Reveal";
 import TrackListModal from "./TrackListModal";
 import SportRow from "./SportRow";
@@ -23,13 +23,11 @@ const Row = ({ row }: { row: FunRow }) => {
   const items = showingFaves ? row.favourites! : (year?.items ?? []);
 
   // Kept mounted through the 320ms exit animation, as the project modal is.
-  const [open, setOpen] = useState<FunItem | null>(null);
   const [seeAll, setSeeAll] = useState<FunYear | null>(null);
   const [closing, setClosing] = useState(false);
   const dismiss = () => {
     setClosing(true);
     window.setTimeout(() => {
-      setOpen(null);
       setSeeAll(null);
       setClosing(false);
     }, 320);
@@ -82,7 +80,7 @@ const Row = ({ row }: { row: FunRow }) => {
 
       <div className="fun-covers">
         {items.map((item) => (
-          <Cover key={item.id} item={item} onOpen={setOpen} />
+          <Cover key={item.id} item={item} />
         ))}
       </div>
 
@@ -99,72 +97,18 @@ const Row = ({ row }: { row: FunRow }) => {
           onClose={dismiss}
         />
       ) : null}
-
-      {open ? (
-        <DetailModal
-          crumb={row.label}
-          title={open.title}
-          closing={closing}
-          onClose={dismiss}
-        >
-          <h1 className="pm-title">{open.title}</h1>
-
-          <dl className="pm-meta">
-            <div>
-              <dt>Where</dt>
-              <dd>{open.by}</dd>
-            </div>
-            {open.tag ? (
-              <div>
-                <dt>When</dt>
-                <dd>{open.tag}</dd>
-              </div>
-            ) : null}
-            {open.detail?.facts?.map((f) => (
-              <div key={f.label}>
-                <dt>{f.label}</dt>
-                <dd>{f.value}</dd>
-              </div>
-            ))}
-          </dl>
-
-          {open.detail?.body?.map((p, i) => (
-            <p key={i} className={i === 0 ? "pm-lede" : "pm-para"}>
-              {p}
-            </p>
-          ))}
-
-          {open.detail?.photos?.length ? (
-            <div className="trip-photos">
-              {open.detail.photos.map((src) => (
-                <img key={src} src={src} alt={open.title} loading="lazy" />
-              ))}
-            </div>
-          ) : (
-            <p className="trip-empty">Photos to come.</p>
-          )}
-        </DetailModal>
-      ) : null}
     </div>
   );
 };
 
-const Cover = ({
-  item,
-  onOpen,
-}: {
-  item: FunItem;
-  onOpen?: (item: FunItem) => void;
-}) => {
-  const Tag = item.detail ? "button" : item.href ? "a" : "div";
+const Cover = ({ item }: { item: FunItem }) => {
+  const Tag = item.href ? "a" : "div";
   return (
     <Tag
       className={`fun-cover${item.placeholder ? " is-placeholder" : ""}`}
-      {...(item.detail
-        ? { type: "button" as const, onClick: () => onOpen?.(item) }
-        : item.href
-          ? { href: item.href, target: "_blank", rel: "noopener noreferrer" }
-          : {})}
+      {...(item.href
+        ? { href: item.href, target: "_blank", rel: "noopener noreferrer" }
+        : {})}
     >
       <span className="fun-cover-art">
         {item.image ? (
@@ -187,7 +131,7 @@ const Cover = ({
  * Things heard, watched and visited — one row per category.
  *
  * Sport and Uses are their own components: neither has a year axis, and
- * Uses is a list rather than a grid of covers.
+ * Uses is a list rather than a grid of covers. Places is a map.
  */
 const FunWall = ({ onJump }: { onJump: (selector: string) => void }) => {
   // A sport the rail asked to open, handed to SportRow and cleared by it.
@@ -232,7 +176,7 @@ const FunWall = ({ onJump }: { onJump: (selector: string) => void }) => {
       <Reveal stagger={0.1} className="fun-rows">
         {funRows.map((row) => (
           <Fragment key={row.id}>
-            <Row row={row} />
+            {row.id === "place" ? <PlacesMap row={row} /> : <Row row={row} />}
             {/* Sport sits between Screen and Places. */}
             {row.id === "screen" ? (
               <SportRow
