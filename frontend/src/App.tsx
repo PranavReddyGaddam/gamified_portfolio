@@ -1,3 +1,4 @@
+import SoundBanner from "./components/SoundBanner";
 import { useState, useRef, useEffect, useLayoutEffect } from "react";
 import { createPortal } from "react-dom";
 import "./App.css";
@@ -412,6 +413,7 @@ function App() {
         {/* Only the section links stay on screen. Portalled to the body:
             ScrollSmoother puts a transform on #smooth-content, which would
             otherwise be the containing block for position:fixed. */}
+        {createPortal(<SoundBanner />, document.body)}
         {createPortal(
           <div className="hero-navbar">
             <HeroNav

@@ -3571,3 +3571,102 @@ html.is-scroll-locked #smooth-wrapper {
     transition: none;
   }
 }
+
+/* The soundtrack announcement: a slim strip across the top of the page,
+   above everything, that slides up out of sight once the music starts. */
+.sound-banner {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 120;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 38px;
+  padding: 8px 44px;
+  font-family: "Hanken Grotesk", "Onest", -apple-system, sans-serif;
+  font-size: 13.5px;
+  line-height: 1.35;
+  text-align: center;
+  color: #f4f7ea;
+  background: #3a4a16;
+  transform: translateY(-100%);
+  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+.sound-banner.is-shown {
+  transform: none;
+  pointer-events: auto;
+}
+
+.sound-banner p {
+  margin: 0;
+}
+
+.sound-banner strong {
+  font-weight: 600;
+}
+
+.sound-banner-icon {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  animation: sound-banner-bob 2.4s ease-in-out infinite;
+}
+
+@keyframes sound-banner-bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-2px); }
+}
+
+.sound-banner-close {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  color: inherit;
+  background: transparent;
+  opacity: 0.75;
+  cursor: pointer;
+}
+
+.sound-banner-close:hover,
+.sound-banner-close:focus-visible {
+  opacity: 1;
+  background: rgb(255 255 255 / 0.12);
+}
+
+.sound-banner-close svg {
+  width: 15px;
+  height: 15px;
+}
+
+@media (max-width: 640px) {
+  .sound-banner {
+    padding: 8px 40px 8px 14px;
+    font-size: 12.5px;
+    justify-content: flex-start;
+    text-align: left;
+  }
+  .sound-banner-sep {
+    display: none;
+  }
+  .sound-banner strong::after {
+    content: ", ";
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sound-banner { transition: none; }
+  .sound-banner-icon { animation: none; }
+}
