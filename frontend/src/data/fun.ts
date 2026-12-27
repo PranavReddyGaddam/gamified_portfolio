@@ -91,8 +91,10 @@ export type Trip = {
   /** Matches the month tag in the Places row. */
   month?: string;
   stops: string[];
-  /** Where it ended, when that was not home. */
-  back?: string;
+  /** Where it set out from, when that was not home. */
+  from?: string;
+  /** Where it ended, when that was not home; null if the next trip carries on. */
+  back?: string | null;
   /**
    * How far each leg bows off the straight line, the way back included:
    * positive towards the top of the map, negative away from it. Only for a
@@ -108,8 +110,9 @@ export const arrival: Trip = { year: "2024", stops: ["San Francisco", home] };
 /** The trips in the order they happened; the map retraces them. */
 export const trips: Trip[] = [
   // Out east the base is New Jersey, and the flights are from New York.
-  { year: "2024", month: "Dec", stops: ["New York", "New Jersey", "New York"] },
-  { year: "2025", month: "Jan", stops: ["Dallas"] },
+  // The first time it ran on into the new year, by way of Dallas.
+  { year: "2024", month: "Dec", stops: ["New York", "New Jersey"], back: null },
+  { year: "2025", month: "Jan", from: "New Jersey", stops: ["Dallas"] },
   { year: "2025", month: "Jul", stops: ["Seattle"] },
   { year: "2025", month: "Nov", stops: ["Yosemite"] },
   { year: "2026", month: "May", stops: ["Lake Tahoe"] },

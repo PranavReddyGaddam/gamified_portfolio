@@ -114,13 +114,14 @@ const readTrips = (row: FunRow) => {
     }
   }
 
-  const travel = (trip: Trip, names: string[], start?: string) => {
+  const travel = (trip: Trip, start?: string, end?: string) => {
+    const names = end ? [...trip.stops, end] : trip.stops;
     let from = start ? places.get(start) : undefined;
     const been = new Set([start]);
     names.forEach((name, i) => {
       const place = places.get(name);
       if (!place) return;
-      const again = been.has(name) || (Boolean(start) && i === names.length - 1);
+      const again = been.has(name) || (Boolean(end) && i === names.length - 1);
       been.add(name);
       if (from && from !== place) {
         const [a, b] = [from.p, place.p];
@@ -160,8 +161,10 @@ const readTrips = (row: FunRow) => {
       });
     });
   };
-  travel(arrival, arrival.stops);
-  trips.forEach((t) => travel(t, [...t.stops, t.back ?? home], home));
+  travel(arrival);
+  trips.forEach((t) =>
+    travel(t, t.from ?? home, t.back === null ? undefined : (t.back ?? home))
+  );
 
   return { places: [...places.values()], stops, legs };
 };
@@ -214,8 +217,10 @@ const PlacesMap = ({ row }: { row: FunRow }) => {
   /** Pins also show where that year's trips set out from and came back to. */
   const onMap = useCallback(
     (p: Place) =>
-      p.home || inYear(p) || stops.some((s) => s.place === p && s.year === year),
-    [inYear, stops, year]
+      p.home ||
+      inYear(p) ||
+      legs.some((l) => l.year === year && (l.a === p.p || l.b === p.p)),
+    [inYear, legs, year]
   );
   const shown = useMemo(() => places.filter(inYear), [places, inYear]);
   const place = places.find((p) => p.name === picked) ?? null;
@@ -429,7 +434,11 @@ const PlacesMap = ({ row }: { row: FunRow }) => {
   const viewOf = useCallback(
     (y: string): Camera => {
       const pts = places
-        .filter((p) => p.visits.some((v) => v.year === y))
+        .filter(
+          (p) =>
+            p.visits.some((v) => v.year === y) ||
+            legs.some((l) => l.year === y && (l.a === p.p || l.b === p.p))
+        )
         .map((p) => p.p);
       if (y === ALL || !pts.length) return country();
       const xs = pts.map((p) => p[0]);
@@ -442,7 +451,7 @@ const PlacesMap = ({ row }: { row: FunRow }) => {
       );
       return v.k < least ? country() : v;
     },
-    [places, country, fit]
+    [places, legs, country, fit]
   );
 
   /* --- the tour -------------------------------------------------------- */
