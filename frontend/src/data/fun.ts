@@ -122,10 +122,12 @@ export const trips: Trip[] = [
     year: "2026",
     month: "May",
     stops: ["New York", "New Jersey", "Washington", "Philadelphia", "New Jersey", "New York"],
+    back: null,
   },
   {
     year: "2026",
     month: "Jun",
+    from: "New York",
     stops: ["Dallas", "Austin", "San Antonio", "Austin", "Dallas"],
     back: "San Francisco",
   },
