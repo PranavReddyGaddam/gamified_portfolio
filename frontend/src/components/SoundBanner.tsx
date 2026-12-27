@@ -56,7 +56,7 @@ const SoundBanner = () => {
       <p>
         <strong>This site has a soundtrack</strong>
         <span className="sound-banner-sep" aria-hidden="true"> · </span>
-        <span>a piano piece I wrote. {verb} anywhere to hear it.</span>
+        <span>a piano piece I love. {verb} anywhere to hear it.</span>
       </p>
       <button
         type="button"
